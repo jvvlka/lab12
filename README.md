@@ -1,18 +1,10 @@
-# Laboratorium 12 — Business Intelligence (Metabase)
+#Laboratorium 12
 
 **Nowoczesne Technologie Przetwarzania Danych**
 Politechnika Bydgoska im. Jana i Jędrzeja Śniadeckich
 Wydział Telekomunikacji, Informatyki i Elektrotechniki
 
 **Autor:** Julia Łabędzka, nr albumu: 122478
-
----
-
-## Opis projektu
-
-Projekt realizuje proces Business Intelligence: dane transakcji ładowane są do bazy
-PostgreSQL, a następnie analizowane i wizualizowane w narzędziu Metabase (pytania,
-wykresy, dashboard, wskaźniki KPI).
 
 ## Zawartość repozytorium
 
@@ -40,11 +32,8 @@ wykresy, dashboard, wskaźniki KPI).
    ```
 4. Otwórz Metabase: <http://localhost:3000> i utwórz konto administratora.
 
-Użyte obrazy: `postgres:16`, `metabase/metabase:latest`.
 
----
-
-## Zadanie 1 — Przygotowanie środowiska
+## Zadanie 1 Przygotowanie środowiska
 
 Środowisko uruchomiłam przy użyciu Dockera i Docker Compose. W pliku `docker-compose.yml`
 zdefiniowałam dwa kontenery: bazę danych PostgreSQL (obraz `postgres:16`, pełniącą rolę
@@ -62,7 +51,7 @@ Sposób uruchomienia: `docker compose up -d`. Użyte obrazy: `postgres:16`, `met
 
 ---
 
-## Zadanie 2 — Załadowanie danych do bazy analitycznej
+## Zadanie 2 Załadowanie danych do bazy analitycznej
 
 Jako dane wejściowe przygotowałam zbiór transakcji (`transactions.csv`) o polach:
 `event_time`, `user_id`, `category`, `amount`, `status` — łącznie 300 rekordów rozłożonych
@@ -78,15 +67,12 @@ połączenia sprawdziłam, że tabela `transactions` jest widoczna w sekcji *Bro
 engine = create_engine("postgresql+psycopg2://bi:bi@localhost:5432/ntpd")
 df = pd.read_csv("data/transactions.csv")
 df.to_sql("transactions", engine, if_exists="replace", index=False)
+
+<img width="573" height="59" alt="image" src="https://github.com/user-attachments/assets/4ff55c0c-23e5-4816-976e-09f93f002088" />
+<img width="975" height="353" alt="image" src="https://github.com/user-attachments/assets/f1bea7e3-53d2-45b9-b616-75e1291594af" />
+<img width="975" height="455" alt="image" src="https://github.com/user-attachments/assets/c67a4e70-432b-40e9-ade3-5d23e7fe63df" />
 ```
-
-![Zadanie 2 — załadowanie danych](screenshots/zad2a.png)
-![Zadanie 2 — połączenie z bazą](screenshots/zad2b.png)
-![Zadanie 2 — podgląd tabeli](screenshots/zad2c.png)
-
----
-
-## Zadanie 3 — Pytania (questions) i wykresy
+## Zadanie 3 Pytania (questions) i wykresy
 
 Utworzyłam trzy pytania (questions). Pierwsze zbudowałam wizualnym kreatorem (bez SQL) i
 przedstawiłam jako KPI/tabelę. Drugie to agregacja według kategorii (liczba zdarzeń i suma
@@ -110,25 +96,25 @@ tabeli, bo najlepiej nadaje się do przeglądania wartości. Agregacje po katego
 wykresem słupkowym, ponieważ służy on do porównywania wartości między kategoriami — długość
 słupka od razu pokazuje, która kategoria jest największa. Wykres kołowy odrzuciłam (gorzej
 porównuje zbliżone wartości), a liniowy zarezerwowałam dla danych w czasie.
+<img width="975" height="438" alt="image" src="https://github.com/user-attachments/assets/8d5a7a4a-41e2-40e8-9beb-26ab72ad6e5f" />
+<img width="975" height="504" alt="image" src="https://github.com/user-attachments/assets/63edafc1-9e0d-400d-92d3-6a24c2f9c7b3" />
+<img width="975" height="504" alt="image" src="https://github.com/user-attachments/assets/97493ff1-6c26-4ea5-82bf-4de33497e97e" />
 
-![Zadanie 3 — pytania i wykresy](screenshots/zad3.png)
 
----
 
-## Zadanie 4 — Budowa dashboardu
+## Zadanie 4 Budowa dashboardu
 
 Utworzyłam pulpit (dashboard) o nazwie `sprzedaz` i umieściłam na nim cztery karty: KPI
 łącznego przychodu (44 196,6), tabelę przychodu według kategorii, wykres słupkowy liczby i sumy
 transakcji według kategorii oraz wykres liniowy trendu sprzedaży w czasie. Karty rozmieściłam
 tak, aby najważniejszy wskaźnik i zestawienia były u góry, a wykres szczegółowy niżej. Dodałam
 filtr pulpitu typu *Kategoria* i połączyłam go z kartami zawierającymi kolumnę `category`.
-Sprawdziłam interaktywność — po wybraniu kategorii (np. `games`) powiązane karty automatycznie
+Sprawdziłam interaktywność, po wybraniu kategorii (np. `games`) powiązane karty automatycznie
 się aktualizują, pokazując dane tylko dla wybranej kategorii. Dodatkowo przygotowałam analizę
 trendu sprzedaży w czasie (wykres liniowy z grupowaniem po dniu), co realizuje wymaganie na
 ocenę najwyższą.
 
-Zapytanie trendu (rzutowanie tekstu na timestamp):
-
+Zapytanie trendu
 ```sql
 SELECT DATE_TRUNC('day', event_time::timestamp) AS dzien,
        SUM(amount) AS revenue
@@ -137,16 +123,15 @@ WHERE status = 'paid'
 GROUP BY dzien
 ORDER BY dzien;
 ```
+<img width="975" height="488" alt="image" src="https://github.com/user-attachments/assets/1da01ed2-4e58-490a-b816-c0da23350c32" />
+<img width="975" height="660" alt="image" src="https://github.com/user-attachments/assets/066f77ea-30fe-4804-92a2-6ba146f7108f" />
+<img width="975" height="664" alt="image" src="https://github.com/user-attachments/assets/274da639-1d79-4466-8f45-b7ccd0112652" />
 
-![Zadanie 4 — dashboard](screenshots/zad4b.png)
-![Zadanie 4 — dashboard z filtrem](screenshots/zad4d.png)
 
----
-
-## Zadanie 5 — Wskaźniki, analiza i udostępnianie wyników
+## Zadanie 5 Wskaźniki, analiza i udostępnianie wyników
 
 Zdefiniowałam dwa wskaźniki biznesowe (KPI): **łączny przychód** (suma wartości transakcji
-opłaconych — 44 196,6) oraz **średnią wartość transakcji** (245,54). Przygotowałam analizę
+opłaconych, 44 196,6) oraz **średnią wartość transakcji** (245,54). Przygotowałam analizę
 odpowiadającą na pytanie *„które kategorie generują największy przychód?"* — najwyższy przychód
 generuje kategoria `books`, a w dalszej kolejności `music` i `games`. Wyniki udostępniłam,
 eksportując dane pytania do pliku CSV; pytania zapisałam też w kolekcji *Nasza analityka*, a
@@ -155,15 +140,15 @@ pulpit można udostępnić linkiem publicznym.
 **Różnice:**
 
 - **Przetwarzanie danych a warstwa BI:** przetwarzanie danych (np. w Apache Spark) to etap
-  przygotowania — czyszczenie, transformacje, agregacje, ładowanie do bazy. Warstwa BI
+  przygotowania, czyszczenie, transformacje, agregacje, ładowanie do bazy. Warstwa BI
   (Metabase) działa na już przygotowanych danych i służy do ich prezentacji oraz interpretacji
   dla odbiorcy biznesowego.
-- **Dashboard a raport statyczny:** dashboard jest interaktywny — użytkownik zmienia filtry, a
+- **Dashboard a raport statyczny:** dashboard jest interaktywny,użytkownik zmienia filtry, a
   karty aktualizują się i pokazują aktualne dane z bazy. Raport statyczny to „zamrożony" obraz
   danych w jednym momencie (np. PDF), którego nie da się przefiltrować ani odświeżyć.
 - **Zapytanie ad-hoc a zdefiniowany wskaźnik:** zapytanie ad-hoc to jednorazowe pytanie zadane
   doraźnie. Zdefiniowany wskaźnik (KPI) to trwała, nazwana metryka liczona zawsze w ten sam
-  sposób — spójna, powtarzalna i porównywalna w czasie.
+  sposób, spójna, powtarzalna i porównywalna w czasie.
 
 **Porównanie Metabase z innym narzędziem BI (Apache Superset):** Metabase jest prostszy i
 szybszy we wdrożeniu, ma przyjazny wizualny kreator pytań i sprawdza się tam, gdzie z danych
@@ -172,5 +157,5 @@ wizualizacje i większą kontrolę, ale jest trudniejszy w konfiguracji. Metabas
 wygodniejszy do szybkiej, prostej analizy, a Superset — gdy potrzebne są zaawansowane
 wizualizacje i elastyczność.
 
-![Zadanie 5 — KPI średnia wartość transakcji](screenshots/zad5a.png)
-![Zadanie 5 — eksport / analiza](screenshots/zad5c.png)
+<img width="975" height="424" alt="image" src="https://github.com/user-attachments/assets/6ea6e992-450c-43f8-8fb5-88d5e745f7f2" />
+
